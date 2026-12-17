@@ -1,0 +1,34 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"><title>Демо · Bereke Bank</title><link rel="stylesheet" href="assistant.css?v=2"><link rel="stylesheet" href="login.css"><script defer src="login.js?v=2"></script><script defer src="assistant.js?v=2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;height:100dvh;background:#e5e9e8;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{width:min(390px,100vw);height:min(100dvh - 32px,930px);background:#f5f5f7;position:relative;overflow:hidden;border-radius:42px;box-shadow:0 22px 65px #17282326,0 0 0 6px #191a1b;container-type:inline-size}
+header,section{background:url(main.png) top center/100% auto no-repeat}
+header{height:31cqw;position:relative;z-index:1}
+article{height:calc(100% - 31cqw);overflow:auto;scrollbar-width:none;overscroll-behavior:contain;padding-bottom:105px}
+section{height:208cqw;background-position:0 -31cqw;border-radius:0 0 32px 32px}
+nav{position:absolute;bottom:max(21px,env(safe-area-inset-bottom));left:5%;width:90%;height:62px;border-radius:38px;background:#f8f9fbba;-webkit-backdrop-filter:blur(19px) saturate(160%);backdrop-filter:blur(19px) saturate(160%);box-shadow:0 4px 18px #12172319,0 0 0 .6px #14171e20,inset 0 1px 2px white,inset 0 -1px 2px #ffffffcf;display:flex;padding:4px;touch-action:none;user-select:none;-webkit-user-select:none}
+i{position:absolute;left:4px;top:4px;width:calc((100% - 8px)/5);height:54px;background:#777b881e;border-radius:32px;transition:transform .34s cubic-bezier(.21,1.22,.36,1),background .2s,box-shadow .2s;pointer-events:none}
+.drag i{transition:background .15s,box-shadow .15s;background:#ffffff75;box-shadow:inset 0 1px 3px white,0 3px 12px #3333}
+button{width:20%;border:0;background:none;position:relative;color:#474853;cursor:pointer;display:grid;justify-items:center;align-content:center;gap:3px;font:500 10px -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:-.2px;padding:0;-webkit-tap-highlight-color:transparent;border-radius:30px}
+button>*{pointer-events:none}span{display:block;width:24px;height:24px}button path{fill:currentColor!important}button[aria-pressed=true]{color:#039904}button:focus-visible{outline:2px solid green}
+main:after{content:'';position:absolute;bottom:7px;left:33%;width:34%;height:5px;border-radius:6px;background:#151518}
+@media(max-width:520px){main{width:100%;height:100dvh;border-radius:0;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){i{transition:none!important}}
+</style>
+<main hidden><header></header><article><section></section></article><nav aria-label="Разделы"><i></i></nav></main>
+<script src="lottie.js"></script><script src="icons.js"></script><script>
+const bar=document.querySelector('nav'),pill=bar.firstChild,reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let selected=0,start=null,drag=false;
+const buttons=['Главная','Переводы','Платежи','Чат','Сервисы'].map((label,j)=>{
+let b=document.createElement('button');b.innerHTML='<span></span>'+label;bar.append(b);
+b.player=lottie.loadAnimation({container:b.firstChild,renderer:'svg',animationData:icons[j],loop:false,autoplay:false});
+b.onclick=e=>{if(!e.detail)select(j)};return b});
+function mark(n){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===Math.round(n)));pill.style.transform='translateX('+n*100+'%) scale('+(drag&&!reduce.matches?'1.11':'1')+')'}
+function select(j,play=true){selected=j;mark(j);buttons.forEach(b=>b.player.stop());if(play&&!reduce.matches)buttons[j].player.goToAndPlay(0,true)}
+function pos(e){return Math.max(0,Math.min(4,(e.clientX-bar.getBoundingClientRect().left-4)/buttons[0].getBoundingClientRect().width-.5))}
+bar.onpointerdown=e=>{if(!e.isPrimary||e.button)return;start=e.clientX;bar.setPointerCapture(e.pointerId)}
+bar.onpointermove=e=>{if(start===null||!e.isPrimary)return;if(Math.abs(e.clientX-start)>5)drag=true;if(drag){bar.classList.add('drag');mark(pos(e))}}
+bar.onpointerup=e=>{if(start===null||!e.isPrimary)return;start=null;drag=false;bar.classList.remove('drag');select(Math.round(pos(e)))}
+bar.onpointercancel=()=>{start=null;drag=false;bar.classList.remove('drag');mark(selected)}
+select(0,false)
+</script></html>
